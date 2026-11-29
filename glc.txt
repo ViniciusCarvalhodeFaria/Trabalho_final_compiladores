@@ -1,0 +1,55 @@
+GLC da linguagem C-
+Conferir com o Apendice A do livro do Louden antes de usar.
+Terminais: entre aspas ou em MAIUSCULAS. "vazio" = epsilon.
+
+--- Programa e declaracoes ---
+programa           -> lista_declaracao
+lista_declaracao   -> lista_declaracao declaracao | declaracao
+declaracao         -> declaracao_var | declaracao_fun
+declaracao_var     -> tipo ID ';' | tipo ID '[' NUM ']' ';'
+tipo               -> 'int' | 'void'
+
+--- Funcoes ---
+declaracao_fun     -> tipo ID '(' parametros ')' bloco
+parametros         -> lista_parametros | 'void'
+lista_parametros   -> lista_parametros ',' parametro | parametro
+parametro          -> tipo ID | tipo ID '[' ']'
+bloco              -> '{' declaracoes_locais lista_comandos '}'
+declaracoes_locais -> declaracoes_locais declaracao_var | vazio
+lista_comandos     -> lista_comandos comando | vazio
+
+--- Comandos ---
+comando            -> comando_expressao | bloco | comando_if
+                    | comando_while | comando_return
+comando_expressao  -> expressao ';' | ';'
+comando_if         -> 'if' '(' expressao ')' comando
+                    | 'if' '(' expressao ')' comando 'else' comando
+comando_while      -> 'while' '(' expressao ')' comando
+comando_return     -> 'return' ';' | 'return' expressao ';'
+
+--- Expressoes ---
+expressao          -> var '=' expressao | expressao_simples
+var                -> ID | ID '[' expressao ']'
+expressao_simples  -> soma_expressao relop soma_expressao | soma_expressao
+relop              -> '<=' | '<' | '>' | '>=' | '==' | '!='
+soma_expressao     -> soma_expressao addop termo | termo
+addop              -> '+' | '-'
+termo              -> termo mulop fator | fator
+mulop              -> '*' | '/'
+fator              -> '(' expressao ')' | var | chamada | NUM
+chamada            -> ID '(' argumentos ')'
+argumentos         -> lista_argumentos | vazio
+lista_argumentos   -> lista_argumentos ',' expressao | expressao
+
+--- Terminal -> token do scanner ---
+'int' T_INT       'void' T_VOID     'if' T_IF
+'else' T_ELSE     'while' T_WHILE   'return' T_RETURN
+ID T_ID           NUM T_NUM
+'+' T_MAIS        '-' T_MENOS       '*' T_MULT        '/' T_DIV
+'<' T_MENOR       '<=' T_MENOR_IGUAL
+'>' T_MAIOR       '>=' T_MAIOR_IGUAL
+'==' T_IGUAL      '!=' T_DIFERENTE  '=' T_ATRIB
+';' T_PV          ',' T_VIRGULA
+'(' T_ABRE_PAR    ')' T_FECHA_PAR
+'[' T_ABRE_COL    ']' T_FECHA_COL
+'{' T_ABRE_CHAVE  '}' T_FECHA_CHAVE
