@@ -77,7 +77,7 @@ typedef union YYSTYPE
 {
 
 /* Line 1676 of yacc.c  */
-#line 19 "parser.y"
+#line 20 "parser.y"
 
     int num;            /* valor de um T_NUM*/
     char *nome;         /* nome de um T_ID*/

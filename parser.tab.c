@@ -74,6 +74,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ast.h"
+#include "codigo.h"
 
 No *raiz = NULL;
 
@@ -86,7 +87,7 @@ extern char *yytext;
 
 
 /* Line 189 of yacc.c  */
-#line 90 "parser.tab.c"
+#line 91 "parser.tab.c"
 
 /* Enabling traces.  */
 #ifndef YYDEBUG
@@ -151,7 +152,7 @@ typedef union YYSTYPE
 {
 
 /* Line 214 of yacc.c  */
-#line 19 "parser.y"
+#line 20 "parser.y"
 
     int num;            /* valor de um T_NUM*/
     char *nome;         /* nome de um T_ID*/
@@ -160,7 +161,7 @@ typedef union YYSTYPE
 
 
 /* Line 214 of yacc.c  */
-#line 164 "parser.tab.c"
+#line 165 "parser.tab.c"
 } YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
@@ -172,7 +173,7 @@ typedef union YYSTYPE
 
 
 /* Line 264 of yacc.c  */
-#line 176 "parser.tab.c"
+#line 177 "parser.tab.c"
 
 #ifdef short
 # undef short
@@ -481,13 +482,13 @@ static const yytype_int8 yyrhs[] =
 /* YYRLINE[YYN] -- source line where rule number YYN was defined.  */
 static const yytype_uint8 yyrline[] =
 {
-       0,    53,    53,    55,    56,    58,    59,    60,    62,    68,
-      75,    77,    78,    82,    82,    90,    91,    93,    94,    96,
-     101,   108,   114,   115,   117,   118,   122,   123,   124,   125,
-     126,   128,   129,   130,   132,   137,   144,   150,   151,   158,
-     163,   165,   169,   175,   176,   178,   179,   180,   181,   182,
-     183,   185,   186,   188,   189,   191,   192,   194,   195,   197,
-     198,   199,   200,   202,   208,   209,   211,   212
+       0,    54,    54,    56,    57,    59,    60,    61,    63,    69,
+      76,    78,    79,    83,    83,    91,    92,    94,    95,    97,
+     102,   109,   115,   116,   118,   119,   123,   124,   125,   126,
+     127,   129,   130,   131,   133,   138,   145,   151,   152,   159,
+     164,   166,   170,   176,   177,   179,   180,   181,   182,   183,
+     184,   186,   187,   189,   190,   192,   193,   195,   196,   198,
+     199,   200,   201,   203,   209,   210,   212,   213
 };
 #endif
 
@@ -1466,42 +1467,42 @@ yyreduce:
         case 2:
 
 /* Line 1455 of yacc.c  */
-#line 53 "parser.y"
+#line 54 "parser.y"
     {raiz = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 3:
 
 /* Line 1455 of yacc.c  */
-#line 55 "parser.y"
+#line 56 "parser.y"
     {(yyval.no) = adicionarIrmao((yyvsp[(1) - (2)].no), (yyvsp[(2) - (2)].no));;}
     break;
 
   case 5:
 
 /* Line 1455 of yacc.c  */
-#line 58 "parser.y"
+#line 59 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 6:
 
 /* Line 1455 of yacc.c  */
-#line 59 "parser.y"
+#line 60 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 7:
 
 /* Line 1455 of yacc.c  */
-#line 60 "parser.y"
+#line 61 "parser.y"
     { yyerrok; (yyval.no) = NULL; ;}
     break;
 
   case 8:
 
 /* Line 1455 of yacc.c  */
-#line 62 "parser.y"
+#line 63 "parser.y"
     { 
                 (yyval.no) = novoNo(NO_DECL_VAR, yylineno);
                 (yyval.no)->tipo_dado = (yyvsp[(1) - (3)].num);
@@ -1513,7 +1514,7 @@ yyreduce:
   case 9:
 
 /* Line 1455 of yacc.c  */
-#line 68 "parser.y"
+#line 69 "parser.y"
     {
                 (yyval.no) = novoNo(NO_DECL_VAR, yylineno);
                 (yyval.no)->tipo_dado = (yyvsp[(1) - (6)].num);
@@ -1526,35 +1527,35 @@ yyreduce:
   case 10:
 
 /* Line 1455 of yacc.c  */
-#line 75 "parser.y"
+#line 76 "parser.y"
     { yyerrok; (yyval.no) = NULL ;}
     break;
 
   case 11:
 
 /* Line 1455 of yacc.c  */
-#line 77 "parser.y"
+#line 78 "parser.y"
     { (yyval.num) = TIPO_INT;}
     break;
 
   case 12:
 
 /* Line 1455 of yacc.c  */
-#line 78 "parser.y"
+#line 79 "parser.y"
     { (yyval.num) = TIPO_VOID;}
     break;
 
   case 13:
 
 /* Line 1455 of yacc.c  */
-#line 82 "parser.y"
+#line 83 "parser.y"
     { (yyval.num) = yylineno; /* linha onde a funcao comeca */ ;}
     break;
 
   case 14:
 
 /* Line 1455 of yacc.c  */
-#line 82 "parser.y"
+#line 83 "parser.y"
     {
                 (yyval.no) = novoNo(NO_DECL_FUN, (yyvsp[(4) - (7)].num));
                 (yyval.no)->tipo_dado = (yyvsp[(1) - (7)].num);
@@ -1567,35 +1568,35 @@ yyreduce:
   case 15:
 
 /* Line 1455 of yacc.c  */
-#line 90 "parser.y"
+#line 91 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 16:
 
 /* Line 1455 of yacc.c  */
-#line 91 "parser.y"
+#line 92 "parser.y"
     { (yyval.no) = NULL; ;}
     break;
 
   case 17:
 
 /* Line 1455 of yacc.c  */
-#line 93 "parser.y"
+#line 94 "parser.y"
     { (yyval.no) = adicionarIrmao((yyvsp[(1) - (3)].no), (yyvsp[(3) - (3)].no)); ;}
     break;
 
   case 18:
 
 /* Line 1455 of yacc.c  */
-#line 94 "parser.y"
+#line 95 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 19:
 
 /* Line 1455 of yacc.c  */
-#line 96 "parser.y"
+#line 97 "parser.y"
     {
                 (yyval.no) = novoNo(NO_PARAM, yylineno);
                 (yyval.no)->tipo_dado = (yyvsp[(1) - (2)].num);
@@ -1606,7 +1607,7 @@ yyreduce:
   case 20:
 
 /* Line 1455 of yacc.c  */
-#line 101 "parser.y"
+#line 102 "parser.y"
     {
                 (yyval.no) = novoNo(NO_PARAM, yylineno);
                 (yyval.no)->tipo_dado = (yyvsp[(1) - (4)].num);
@@ -1618,7 +1619,7 @@ yyreduce:
   case 21:
 
 /* Line 1455 of yacc.c  */
-#line 108 "parser.y"
+#line 109 "parser.y"
     {
                 (yyval.no) = novoNo(NO_BLOCO, yylineno);
                 (yyval.no)->filho[0] = (yyvsp[(2) - (4)].no);
@@ -1629,91 +1630,91 @@ yyreduce:
   case 22:
 
 /* Line 1455 of yacc.c  */
-#line 114 "parser.y"
+#line 115 "parser.y"
     { (yyval.no) = adicionarIrmao((yyvsp[(1) - (2)].no), (yyvsp[(2) - (2)].no)); ;}
     break;
 
   case 23:
 
 /* Line 1455 of yacc.c  */
-#line 115 "parser.y"
+#line 116 "parser.y"
     { (yyval.no) = NULL; ;}
     break;
 
   case 24:
 
 /* Line 1455 of yacc.c  */
-#line 117 "parser.y"
+#line 118 "parser.y"
     { (yyval.no) = adicionarIrmao((yyvsp[(1) - (2)].no), (yyvsp[(2) - (2)].no)); ;}
     break;
 
   case 25:
 
 /* Line 1455 of yacc.c  */
-#line 118 "parser.y"
+#line 119 "parser.y"
     { (yyval.no) = NULL; ;}
     break;
 
   case 26:
 
 /* Line 1455 of yacc.c  */
-#line 122 "parser.y"
+#line 123 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 27:
 
 /* Line 1455 of yacc.c  */
-#line 123 "parser.y"
+#line 124 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 28:
 
 /* Line 1455 of yacc.c  */
-#line 124 "parser.y"
+#line 125 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 29:
 
 /* Line 1455 of yacc.c  */
-#line 125 "parser.y"
+#line 126 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 30:
 
 /* Line 1455 of yacc.c  */
-#line 126 "parser.y"
+#line 127 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 31:
 
 /* Line 1455 of yacc.c  */
-#line 128 "parser.y"
+#line 129 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (2)].no); ;}
     break;
 
   case 32:
 
 /* Line 1455 of yacc.c  */
-#line 129 "parser.y"
+#line 130 "parser.y"
     { (yyval.no) = NULL; ;}
     break;
 
   case 33:
 
 /* Line 1455 of yacc.c  */
-#line 130 "parser.y"
+#line 131 "parser.y"
     { yyerrok; (yyval.no) = NULL; ;}
     break;
 
   case 34:
 
 /* Line 1455 of yacc.c  */
-#line 132 "parser.y"
+#line 133 "parser.y"
     {
                 (yyval.no) = novoNo(NO_IF, (yyvsp[(3) - (5)].no)->linha);
                 (yyval.no)->filho[0] = (yyvsp[(3) - (5)].no);
@@ -1724,7 +1725,7 @@ yyreduce:
   case 35:
 
 /* Line 1455 of yacc.c  */
-#line 137 "parser.y"
+#line 138 "parser.y"
     {
                 (yyval.no) = novoNo(NO_IF, (yyvsp[(3) - (7)].no)->linha);
                 (yyval.no)->filho[0] = (yyvsp[(3) - (7)].no);
@@ -1736,7 +1737,7 @@ yyreduce:
   case 36:
 
 /* Line 1455 of yacc.c  */
-#line 144 "parser.y"
+#line 145 "parser.y"
     {
                 (yyval.no) = novoNo(NO_WHILE, (yyvsp[(3) - (5)].no)->linha);
                 (yyval.no)->filho[0] = (yyvsp[(3) - (5)].no);
@@ -1747,14 +1748,14 @@ yyreduce:
   case 37:
 
 /* Line 1455 of yacc.c  */
-#line 150 "parser.y"
+#line 151 "parser.y"
     { (yyval.no) = novoNo(NO_RETURN, yylineno); ;}
     break;
 
   case 38:
 
 /* Line 1455 of yacc.c  */
-#line 151 "parser.y"
+#line 152 "parser.y"
     {
                 (yyval.no) = novoNo(NO_RETURN, (yyvsp[(2) - (3)].no)->linha);
                 (yyval.no)->filho[0] = (yyvsp[(2) - (3)].no);
@@ -1764,7 +1765,7 @@ yyreduce:
   case 39:
 
 /* Line 1455 of yacc.c  */
-#line 158 "parser.y"
+#line 159 "parser.y"
     {
                 (yyval.no) = novoNo(NO_ATRIB, (yyvsp[(1) - (3)].no)->linha);
                 (yyval.no)->filho[0] = (yyvsp[(1) - (3)].no);
@@ -1775,14 +1776,14 @@ yyreduce:
   case 40:
 
 /* Line 1455 of yacc.c  */
-#line 163 "parser.y"
+#line 164 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 41:
 
 /* Line 1455 of yacc.c  */
-#line 165 "parser.y"
+#line 166 "parser.y"
     {
                 (yyval.no) = novoNo(NO_ID, yylineno);
                 (yyval.no)->nome = (yyvsp[(1) - (1)].nome);
@@ -1792,7 +1793,7 @@ yyreduce:
   case 42:
 
 /* Line 1455 of yacc.c  */
-#line 169 "parser.y"
+#line 170 "parser.y"
     {
                 (yyval.no) = novoNo(NO_ID, yylineno);
                 (yyval.no)->nome = (yyvsp[(1) - (4)].nome);
@@ -1803,147 +1804,147 @@ yyreduce:
   case 43:
 
 /* Line 1455 of yacc.c  */
-#line 175 "parser.y"
+#line 176 "parser.y"
     { (yyval.no) = novoNoOp((yyvsp[(2) - (3)].num), (yyvsp[(1) - (3)].no), (yyvsp[(3) - (3)].no), (yyvsp[(1) - (3)].no)->linha); ;}
     break;
 
   case 44:
 
 /* Line 1455 of yacc.c  */
-#line 176 "parser.y"
+#line 177 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 45:
 
 /* Line 1455 of yacc.c  */
-#line 178 "parser.y"
+#line 179 "parser.y"
     { (yyval.num) = T_MAIOR; ;}
     break;
 
   case 46:
 
 /* Line 1455 of yacc.c  */
-#line 179 "parser.y"
+#line 180 "parser.y"
     { (yyval.num) = T_MENOR; ;}
     break;
 
   case 47:
 
 /* Line 1455 of yacc.c  */
-#line 180 "parser.y"
+#line 181 "parser.y"
     { (yyval.num) = T_MENOR_IGUAL; ;}
     break;
 
   case 48:
 
 /* Line 1455 of yacc.c  */
-#line 181 "parser.y"
+#line 182 "parser.y"
     { (yyval.num) = T_MAIOR_IGUAL; ;}
     break;
 
   case 49:
 
 /* Line 1455 of yacc.c  */
-#line 182 "parser.y"
+#line 183 "parser.y"
     { (yyval.num) = T_IGUAL; ;}
     break;
 
   case 50:
 
 /* Line 1455 of yacc.c  */
-#line 183 "parser.y"
+#line 184 "parser.y"
     { (yyval.num) = T_DIFERENTE; ;}
     break;
 
   case 51:
 
 /* Line 1455 of yacc.c  */
-#line 185 "parser.y"
+#line 186 "parser.y"
     { (yyval.no) = novoNoOp((yyvsp[(2) - (3)].num), (yyvsp[(1) - (3)].no), (yyvsp[(3) - (3)].no), (yyvsp[(1) - (3)].no)->linha); ;}
     break;
 
   case 52:
 
 /* Line 1455 of yacc.c  */
-#line 186 "parser.y"
+#line 187 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 53:
 
 /* Line 1455 of yacc.c  */
-#line 188 "parser.y"
+#line 189 "parser.y"
     { (yyval.num) = T_MAIS; ;}
     break;
 
   case 54:
 
 /* Line 1455 of yacc.c  */
-#line 189 "parser.y"
+#line 190 "parser.y"
     { (yyval.num) = T_MENOS; ;}
     break;
 
   case 55:
 
 /* Line 1455 of yacc.c  */
-#line 191 "parser.y"
+#line 192 "parser.y"
     { (yyval.no) = novoNoOp((yyvsp[(2) - (3)].num), (yyvsp[(1) - (3)].no), (yyvsp[(3) - (3)].no), (yyvsp[(1) - (3)].no)->linha); ;}
     break;
 
   case 56:
 
 /* Line 1455 of yacc.c  */
-#line 192 "parser.y"
+#line 193 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 57:
 
 /* Line 1455 of yacc.c  */
-#line 194 "parser.y"
+#line 195 "parser.y"
     { (yyval.num) = T_MULT; ;}
     break;
 
   case 58:
 
 /* Line 1455 of yacc.c  */
-#line 195 "parser.y"
+#line 196 "parser.y"
     { (yyval.num) = T_DIV; ;}
     break;
 
   case 59:
 
 /* Line 1455 of yacc.c  */
-#line 197 "parser.y"
+#line 198 "parser.y"
     { (yyval.no) = novoNoNum((yyvsp[(1) - (1)].num), yylineno); ;}
     break;
 
   case 60:
 
 /* Line 1455 of yacc.c  */
-#line 198 "parser.y"
+#line 199 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 61:
 
 /* Line 1455 of yacc.c  */
-#line 199 "parser.y"
+#line 200 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 62:
 
 /* Line 1455 of yacc.c  */
-#line 200 "parser.y"
+#line 201 "parser.y"
     { (yyval.no) = (yyvsp[(2) - (3)].no); ;}
     break;
 
   case 63:
 
 /* Line 1455 of yacc.c  */
-#line 202 "parser.y"
+#line 203 "parser.y"
     {
                 (yyval.no) = novoNo(NO_CHAMADA, yylineno);
                 (yyval.no)->nome = (yyvsp[(1) - (4)].nome);
@@ -1954,35 +1955,35 @@ yyreduce:
   case 64:
 
 /* Line 1455 of yacc.c  */
-#line 208 "parser.y"
+#line 209 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
   case 65:
 
 /* Line 1455 of yacc.c  */
-#line 209 "parser.y"
+#line 210 "parser.y"
     { (yyval.no) = NULL; ;}
     break;
 
   case 66:
 
 /* Line 1455 of yacc.c  */
-#line 211 "parser.y"
+#line 212 "parser.y"
     { (yyval.no) = adicionarIrmao((yyvsp[(1) - (3)].no), (yyvsp[(3) - (3)].no)); ;}
     break;
 
   case 67:
 
 /* Line 1455 of yacc.c  */
-#line 212 "parser.y"
+#line 213 "parser.y"
     { (yyval.no) = (yyvsp[(1) - (1)].no); ;}
     break;
 
 
 
 /* Line 1455 of yacc.c  */
-#line 1986 "parser.tab.c"
+#line 1987 "parser.tab.c"
       default: break;
     }
   YY_SYMBOL_PRINT ("-> $$ =", yyr1[yyn], &yyval, &yyloc);
@@ -2194,7 +2195,7 @@ yyreturn:
 
 
 /* Line 1675 of yacc.c  */
-#line 215 "parser.y"
+#line 216 "parser.y"
 
 
 int main(int argc, char **argv) {
@@ -2206,6 +2207,8 @@ int main(int argc, char **argv) {
     if (r != 0 || yynerrs > 0) return 1;
     printf("\n===== ARVORE SINTATICA =====\n");
     imprimirArvore(raiz, 0);
+    printf("\n===== CODIGO INTERMEDIARIO =====\n");
+    gerarCodigo(raiz);
     return 0;
 }
 
