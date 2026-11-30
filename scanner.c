@@ -449,7 +449,7 @@ static void emitir(const char *token) {
 
 static void erro_lexico(const char *lexema, int linha) {
     fprintf(stderr,
-            "ERRO LEXICO: \"%s\" - LINHA: %d\n",
+            "ERRO LEXICO: ``%s''  - LINHA: %d\n",
             lexema, linha);
     exit(EXIT_FAILURE);
 }
