@@ -1,8 +1,11 @@
-int soma(int a, int b) {
-    return a + b;
+int g;
+
+int soma(int a, int v[]) {
+    int r;
+    int t[5];
+    return a;
 }
 
-void main(void) {
-    int x;
-    x = ;
+void main(void)
+{
 }

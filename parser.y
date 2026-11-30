@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "ast.h"
+
+No *raiz = NULL;
 
 int yylex(void);
 void yyerror(const char *s);
@@ -35,75 +38,178 @@ extern char *yytext;
 %nonassoc SEM_ELSE
 %nonassoc T_ELSE
 
-/*%type<no>*/
+%type <num> tipo
+%type <no> lista_declaracao declaracao declaracao_var declaracao_fun
+%type <no> parametros lista_parametros parametro bloco declaracoes_locais
+%type <no> lista_comandos comando comando_expressao comando_if comando_while comando_return
+%type <no> expressao var expressao_simples soma_expressao termo fator chamada argumentos lista_argumentos
+%type <num> comparacao operador_sub_add operador_mul_div
 
 %start programa
 
 %%
 /* basicas do programa */
 
-programa : lista_declaracao;
+programa : lista_declaracao {raiz = $1; };
 
-lista_declaracao: lista_declaracao declaracao | declaracao ; 
+lista_declaracao: lista_declaracao declaracao {$$ = adicionarIrmao($1, $2);}
+                | declaracao ; 
 
-declaracao: declaracao_var | declaracao_fun;
+declaracao: declaracao_var { $$ = $1; }
+            |declaracao_fun { $$ = $1; }
+            | error T_PV { yyerrok; $$ = NULL; };
 
-declaracao_var: tipo T_ID T_PV | tipo T_ID T_ABRE_COL T_NUM T_FECHA_COL T_PV;
+declaracao_var: tipo T_ID T_PV { 
+                $$ = novoNo(NO_DECL_VAR, yylineno);
+                $$->tipo_dado = $1;
+                $$->nome= $2;
 
-tipo: T_INT | T_VOID ;
+                }
+                | tipo T_ID T_ABRE_COL T_NUM T_FECHA_COL T_PV{
+                $$ = novoNo(NO_DECL_VAR, yylineno);
+                $$->tipo_dado = $1;
+                $$->nome = $2;
+                $$->eh_vetor = 1;
+                $$->num = $4;
+                } 
+                | tipo T_ID error T_PV { yyerrok; $$ = NULL } ;
 
-/* funcoes */
-declaracao_fun: tipo T_ID T_ABRE_PAR parametros T_FECHA_PAR bloco;
+tipo: T_INT  { $$ = TIPO_INT}
+    | T_VOID { $$ = TIPO_VOID};
 
-parametros: lista_parametros | T_VOID;
+/*=== funcoes=== */
 
-lista_parametros: lista_parametros T_VIRGULA parametro | parametro; 
+declaracao_fun: tipo T_ID T_ABRE_PAR { $<num>$ = yylineno; /* linha onde a funcao comeca */ } parametros T_FECHA_PAR bloco {
+                $$ = novoNo(NO_DECL_FUN, $<num>4);
+                $$->tipo_dado = $1;
+                $$->nome = $2;
+                $$->filho[0] = $5;
+                $$->filho[1] = $7;
+                };
 
-parametro: tipo T_ID | tipo T_ID T_ABRE_COL T_FECHA_COL; 
+parametros: lista_parametros { $$ = $1; }
+            | T_VOID { $$ = NULL; };
 
-bloco: T_ABRE_CHAVE declaracoes_locais lista_comandos T_FECHA_CHAVE;
+lista_parametros: lista_parametros T_VIRGULA parametro { $$ = adicionarIrmao($1, $3); }
+                | parametro { $$ = $1; };
 
-declaracoes_locais: declaracoes_locais declaracao_var | /* vazio */;
+parametro: tipo T_ID {
+                $$ = novoNo(NO_PARAM, yylineno);
+                $$->tipo_dado = $1;
+                $$->nome = $2;
+                }
+                | tipo T_ID T_ABRE_COL T_FECHA_COL {
+                $$ = novoNo(NO_PARAM, yylineno);
+                $$->tipo_dado = $1;
+                $$->nome = $2;
+                $$->eh_vetor = 1;
+                };
 
-lista_comandos: lista_comandos comando | /* vazio */;
+bloco: T_ABRE_CHAVE declaracoes_locais lista_comandos T_FECHA_CHAVE {
+                $$ = novoNo(NO_BLOCO, yylineno);
+                $$->filho[0] = $2;
+                $$->filho[1] = $3;
+                };
 
-/* comandos */
+declaracoes_locais: declaracoes_locais declaracao_var { $$ = adicionarIrmao($1, $2); }
+                | /* vazio */ { $$ = NULL; };
 
-comando: comando_expressao | bloco | comando_if | comando_while | comando_return ;
+lista_comandos: lista_comandos comando { $$ = adicionarIrmao($1, $2); }
+                | /* vazio */ { $$ = NULL; };
 
-comando_expressao: expressao T_PV | T_PV;
+/* ===comandos=== */
 
-comando_if : T_IF T_ABRE_PAR expressao T_FECHA_PAR comando %prec SEM_ELSE | T_IF T_ABRE_PAR expressao T_FECHA_PAR comando T_ELSE comando;
+comando: comando_expressao { $$ = $1; }
+                | bloco { $$ = $1; }
+                | comando_if { $$ = $1; }
+                | comando_while { $$ = $1; }
+                | comando_return { $$ = $1; };
 
-comando_while: T_WHILE T_ABRE_PAR expressao T_FECHA_PAR comando;
+comando_expressao: expressao T_PV { $$ = $1; }
+                | T_PV { $$ = NULL; }
+                | error T_PV { yyerrok; $$ = NULL; };
 
-comando_return: T_RETURN T_PV | T_RETURN expressao T_PV;
+comando_if: T_IF T_ABRE_PAR expressao T_FECHA_PAR comando %prec SEM_ELSE {
+                $$ = novoNo(NO_IF, $3->linha);
+                $$->filho[0] = $3;
+                $$->filho[1] = $5;
+                }
+                | T_IF T_ABRE_PAR expressao T_FECHA_PAR comando T_ELSE comando {
+                $$ = novoNo(NO_IF, $3->linha);
+                $$->filho[0] = $3;
+                $$->filho[1] = $5;
+                $$->filho[2] = $7;
+                };
 
-/* expressoes */
+comando_while: T_WHILE T_ABRE_PAR expressao T_FECHA_PAR comando {
+                $$ = novoNo(NO_WHILE, $3->linha);
+                $$->filho[0] = $3;
+                $$->filho[1] = $5;
+                };
 
-expressao: var T_ATRIB expressao | expressao_simples;
+comando_return: T_RETURN T_PV { $$ = novoNo(NO_RETURN, yylineno); }
+                | T_RETURN expressao T_PV {
+                $$ = novoNo(NO_RETURN, $2->linha);
+                $$->filho[0] = $2;
+                };
 
-var: T_ID | T_ID T_ABRE_COL expressao T_FECHA_COL ;
+/* ===expressoes=== */
 
-expressao_simples: soma_expressao comparacao soma_expressao | soma_expressao;
+expressao: var T_ATRIB expressao {
+                $$ = novoNo(NO_ATRIB, $1->linha);
+                $$->filho[0] = $1;
+                $$->filho[1] = $3;
+                }
+                | expressao_simples { $$ = $1; };
 
-comparacao: T_MAIOR | T_MENOR | T_MENOR_IGUAL | T_MAIOR_IGUAL | T_IGUAL | T_DIFERENTE;
+var: T_ID {
+                $$ = novoNo(NO_ID, yylineno);
+                $$->nome = $1;
+                }
+                | T_ID T_ABRE_COL expressao T_FECHA_COL {
+                $$ = novoNo(NO_ID, yylineno);
+                $$->nome = $1;
+                $$->filho[0] = $3; /* indice do vetor */
+                };
 
-soma_expressao: soma_expressao operador_sub_add termo | termo;
+expressao_simples: soma_expressao comparacao soma_expressao { $$ = novoNoOp($2, $1, $3, $1->linha); }
+                | soma_expressao { $$ = $1; };
 
-operador_sub_add: T_MAIS | T_MENOS;
+comparacao: T_MAIOR { $$ = T_MAIOR; }
+                | T_MENOR { $$ = T_MENOR; }
+                | T_MENOR_IGUAL { $$ = T_MENOR_IGUAL; }
+                | T_MAIOR_IGUAL { $$ = T_MAIOR_IGUAL; }
+                | T_IGUAL { $$ = T_IGUAL; }
+                | T_DIFERENTE { $$ = T_DIFERENTE; };
 
-termo: termo operador_mul_div fator | fator;
+soma_expressao: soma_expressao operador_sub_add termo { $$ = novoNoOp($2, $1, $3, $1->linha); }
+                | termo { $$ = $1; };
 
-operador_mul_div: T_MULT | T_DIV;
+operador_sub_add: T_MAIS { $$ = T_MAIS; }
+                | T_MENOS { $$ = T_MENOS; };
 
-fator: T_NUM | var | chamada | T_ABRE_PAR expressao T_FECHA_PAR;
+termo: termo operador_mul_div fator { $$ = novoNoOp($2, $1, $3, $1->linha); }
+                | fator { $$ = $1; };
 
-chamada: T_ID T_ABRE_PAR argumentos T_FECHA_PAR ;
+operador_mul_div: T_MULT { $$ = T_MULT; }
+                | T_DIV { $$ = T_DIV; };
 
-argumentos: lista_argumentos| /* vazio */;
+fator: T_NUM { $$ = novoNoNum($1, yylineno); }
+                | var { $$ = $1; }
+                | chamada { $$ = $1; }
+                | T_ABRE_PAR expressao T_FECHA_PAR { $$ = $2; };
 
-lista_argumentos: lista_argumentos T_VIRGULA expressao| expressao;
+chamada: T_ID T_ABRE_PAR argumentos T_FECHA_PAR {
+                $$ = novoNo(NO_CHAMADA, yylineno);
+                $$->nome = $1;
+                $$->filho[0] = $3; /* lista de argumentos */
+                };
+
+argumentos: lista_argumentos { $$ = $1; }
+                | /* vazio */ { $$ = NULL; };
+
+lista_argumentos: lista_argumentos T_VIRGULA expressao { $$ = adicionarIrmao($1, $3); }
+                | expressao { $$ = $1; };
 
 
 %%
@@ -113,7 +219,11 @@ int main(int argc, char **argv) {
         yyin = fopen(argv[1], "r");
         if (!yyin) { perror(argv[1]); return 1; }
     }
-    return yyparse();
+    int r = yyparse();
+    if (r != 0 || yynerrs > 0) return 1;
+    printf("\n===== ARVORE SINTATICA =====\n");
+    imprimirArvore(raiz, 0);
+    return 0;
 }
 
 void yyerror(const char *s) {
