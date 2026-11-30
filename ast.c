@@ -39,7 +39,7 @@ No *adicionarIrmao(No *lista, No *novo) {
     return lista;
 }
 
-static const char *textoOp(int op) {
+const char *textoOp(int op) {
     switch (op) {
         case T_MAIS:        return "+";
         case T_MENOS:       return "-";

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ast.h"
+#include "codigo.h"
 
 No *raiz = NULL;
 
@@ -223,6 +224,8 @@ int main(int argc, char **argv) {
     if (r != 0 || yynerrs > 0) return 1;
     printf("\n===== ARVORE SINTATICA =====\n");
     imprimirArvore(raiz, 0);
+    printf("\n===== CODIGO INTERMEDIARIO =====\n");
+    gerarCodigo(raiz);
     return 0;
 }
 

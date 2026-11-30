@@ -2,8 +2,6 @@
 
 #define AST_H
 
-#endif
-
 typedef enum {
     NO_DECL_VAR, NO_DECL_FUN, NO_PARAM,
     NO_BLOCO, NO_IF, NO_WHILE, NO_RETURN,
@@ -29,3 +27,6 @@ No *novoNoNum(int valor, int linha);
 No *novoNoOp(int op, No *esq, No *dir, int linha);
 No *adicionarIrmao(No *lista, No *novo);
 void imprimirArvore(const No *no, int nivel);
+const char *textoOp(int op);
+
+#endif
