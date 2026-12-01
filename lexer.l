@@ -21,7 +21,7 @@ static void erro_lexico(const char *lexema, int linha) {
 }
 %}
 
-ID  [a-zA-Z]+
+ID  [a-zA-Z_][a-zA-Z_0-9]*
 NUM [0-9]+
 
 %%
@@ -35,6 +35,8 @@ NUM [0-9]+
 <COMENTARIO>"*"     { /* Ignora asterisco isolado. */ }
 <COMENTARIO>\n      { /* Continua contando linhas. */ }
 <COMENTARIO><<EOF>> { erro_lexico("/*", linha_comentario); }
+
+"//"[^\r\n]*       { /* Ignora ate o fim da linha, sem mudar de estado. */ }
 
 "else"   { return T_ELSE; }
 "if"     { return T_IF; }

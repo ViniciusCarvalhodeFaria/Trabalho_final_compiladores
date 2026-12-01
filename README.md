@@ -50,13 +50,13 @@ Uma compilacao com erro nao produz codigo intermediario.
 ## Linguagem implementada
 
 - Palavras-chave: `else`, `if`, `int`, `return`, `void`, `while`.
-- Identificadores: uma ou mais letras ASCII, com distincao de maiusculas/minusculas.
+- Identificadores: comecam com letra ASCII ou `_`, seguidos de letras, digitos ou `_`, com distincao de maiusculas/minusculas.
 - Numeros: inteiros decimais entre 0 e INT_MAX da plataforma de compilacao.
 - Variaveis inteiras, vetores de inteiros, parametros escalares e vetores.
 - Funcoes com retorno `int` ou `void`, chamadas e recursao direta.
 - Operadores `+ - * / < <= > >= == != =`.
 - Blocos, atribuicoes, `if/else`, `while`, `return` e comandos vazios.
-- Comentarios `/* ... */`, inclusive em varias linhas, sem aninhamento.
+- Comentarios `/* ... */`, inclusive em varias linhas, sem aninhamento, e `//` ate o fim da linha.
 
 Seguindo a C- original, os nomes devem ser declarados antes do uso. Uma funcao
 ja esta visivel dentro do proprio corpo. Nao ha prototipos nem recursao mutua
@@ -74,7 +74,9 @@ interno cria um escopo filho. Um bloco interno pode ocultar um nome externo.
 Nao fazem parte dessa linguagem: float, strings, char, bool, for, break,
 continue, ponteiros explicitos, operadores logicos ou menos unario.
 Um valor negativo pode ser calculado, por exemplo, com `0 - 1`.
-`//` nao e um comentario da especificacao adotada.
+O comentario `//` e aceito como uma extensao a especificacao original da C-.
+A regra de identificadores tambem foi ampliada: nomes como `valor_1` sao aceitos;
+na especificacao original, identificadores contem somente letras.
 
 ## Como o compilador funciona
 
@@ -106,11 +108,15 @@ O nome e copiado porque a memoria de `yytext` e reutilizada pelo scanner.
 
 O Flex prefere o maior trecho reconhecido. Em empate, prefere a primeira regra.
 Por isso as palavras-chave aparecem antes dos identificadores: `int` e T_INT,
-mas `inteiro` e um unico T_ID. Numeros misturados a letras ou `_` sao rejeitados.
+mas `inteiro` e um unico T_ID. Sequencias iniciadas por digitos e seguidas de
+letras ou `_`, como `12abc`, sao rejeitadas.
 `strtol` permite detectar numeros fora da faixa de int.
 
 O estado exclusivo COMENTARIO descarta o conteudo entre `/*` e `*/`.
 Ao encontrar EOF nesse estado, o erro aponta para a linha de abertura.
+Comentarios `//` sao descartados por uma regra que consome ate o fim da linha,
+sem entrar no estado COMENTARIO. A quebra de linha continua sendo contada pela
+regra normal; o comentario tambem pode terminar diretamente no fim do arquivo.
 
 ### 2. Parser: parser.y
 
