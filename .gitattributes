@@ -1,0 +1,12 @@
+*.c text eol=lf
+*.h text eol=lf
+*.l text eol=lf
+*.y text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.cm text eol=lf
+*.txt text eol=lf
+Makefile text eol=lf
+scanner.c linguist-generated=true -whitespace
+parser.tab.c linguist-generated=true -whitespace
+parser.tab.h linguist-generated=true -whitespace

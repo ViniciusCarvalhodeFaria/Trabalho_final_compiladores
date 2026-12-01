@@ -2,195 +2,190 @@
 #include <stdlib.h>
 #include <string.h>
 #include "codigo.h"
+#include "tabela.h"
+#include "util.h"
 
-static int total_temp = 0;     /* quantos temporarios ja foram criados */
+static int total_temp, total_rotulo;
 
-/* devolve "t1", "t2", "t3"... */
 static char *novoTemp(void) {
-    char nome[16];
-    total_temp++;
-    sprintf(nome, "t%d", total_temp);
-    return strdup(nome);
+    char nome[32];
+    snprintf(nome, sizeof nome, "t%d", ++total_temp);
+    return copiarTexto(nome);
 }
 
-static int total_rotulo = 0;   /* quantos rotulos ja foram criados */
-
-/* devolve "L1", "L2", "L3"... */
 static char *novoRotulo(void) {
-    char nome[16];
-    total_rotulo++;
-    sprintf(nome, "L%d", total_rotulo);
-    return strdup(nome);
+    char nome[32];
+    snprintf(nome, sizeof nome, "L%d", ++total_rotulo);
+    return copiarTexto(nome);
 }
 
-static char *gerarExpr(const No *no);     /* a chamada usa antes da definicao */
+static char *gerarExpr(const No *no);
+static void gerarComando(const No *no);
 
-/* usa_resultado: 1 se o valor devolvido pela funcao for aproveitado */
+/* A semantica ja resolveu cada uso para um simbolo da tabela. */
+static const char *nomeCodigo(const No *no) {
+    return no->simbolo->nome_codigo;
+}
+
 static char *gerarChamada(const No *no, int usa_resultado) {
     const No *arg;
-    char **lugares;
-    char *temp;
+    char **lugares, *temp;
     int total = 0, i = 0;
 
-    if (strcmp(no->nome, "input") == 0) {
+    if (no->simbolo->embutida && strcmp(no->nome, "input") == 0) {
         temp = novoTemp();
         printf("%s = input\n", temp);
         return temp;
     }
-
-    if (strcmp(no->nome, "output") == 0 && no->filho[0] != NULL) {
-        printf("output %s\n", gerarExpr(no->filho[0]));
-        return strdup("");
+    if (no->simbolo->embutida && strcmp(no->nome, "output") == 0) {
+        temp = gerarExpr(no->filho[0]);
+        printf("output %s\n", temp);
+        free(temp);
+        return copiarTexto("");
     }
-
-    for (arg = no->filho[0]; arg != NULL; arg = arg->irmao) {
-        total++;
-    }
-
-    /* primeiro calcula todos os argumentos, para os "param" sairem juntos */
-    lugares = malloc((total + 1) * sizeof(char *));
-    for (arg = no->filho[0]; arg != NULL; arg = arg->irmao) {
-        lugares[i++] = gerarExpr(arg);
-    }
+    for (arg = no->filho[0]; arg != NULL; arg = arg->irmao) total++;
+    lugares = alocarMemoria((total + 1) * sizeof(char *));
+    /* Avalia da esquerda para a direita antes de empilhar os parametros. */
+    for (arg = no->filho[0]; arg != NULL; arg = arg->irmao) lugares[i++] = gerarExpr(arg);
     for (i = 0; i < total; i++) {
         printf("param %s\n", lugares[i]);
+        free(lugares[i]);
     }
     free(lugares);
-
     if (usa_resultado) {
         temp = novoTemp();
-        printf("%s = call %s, %d\n", temp, no->nome, total);
+        printf("%s = call %s, %d\n", temp, nomeCodigo(no), total);
         return temp;
     }
-    printf("call %s, %d\n", no->nome, total);
-    return strdup("");
+    printf("call %s, %d\n", nomeCodigo(no), total);
+    return copiarTexto("");
 }
 
-/* gera o codigo de uma expressao e devolve onde ficou o resultado */
 static char *gerarExpr(const No *no) {
-    char texto[16];
+    char texto[32];
     char *esq, *dir, *indice, *valor, *temp;
-
     switch (no->tipo) {
         case NO_NUM:
-            sprintf(texto, "%d", no->num);
-            return strdup(texto);
-
+            snprintf(texto, sizeof texto, "%d", no->num);
+            return copiarTexto(texto);
         case NO_ID:
-            if (no->filho[0] == NULL) {         /* variavel simples */
-                return strdup(no->nome);
+            if (no->filho[0] == NULL && no->simbolo->eh_vetor) {
+                return copiarTexto(nomeCodigo(no)); /* vetor passado por referencia */
             }
-            indice = gerarExpr(no->filho[0]);   /* posicao de um vetor */
             temp = novoTemp();
-            printf("%s = %s[%s]\n", temp, no->nome, indice);
+            if (no->filho[0] == NULL) {
+                /* Copia o valor antes que outra subexpressao possa muda-lo. */
+                printf("%s = %s\n", temp, nomeCodigo(no));
+            } else {
+                indice = gerarExpr(no->filho[0]);
+                printf("%s = %s[%s]\n", temp, nomeCodigo(no), indice);
+                free(indice);
+            }
             return temp;
-
         case NO_OP:
             esq = gerarExpr(no->filho[0]);
             dir = gerarExpr(no->filho[1]);
             temp = novoTemp();
             printf("%s = %s %s %s\n", temp, esq, textoOp(no->op), dir);
+            free(esq);
+            free(dir);
             return temp;
-
         case NO_ATRIB:
-            if (no->filho[0]->filho[0] == NULL) {       /* x = valor */
-                valor = gerarExpr(no->filho[1]);
-                printf("%s = %s\n", no->filho[0]->nome, valor);
-            } else {                                    /* v[i] = valor */
-                indice = gerarExpr(no->filho[0]->filho[0]);
-                valor = gerarExpr(no->filho[1]);
-                printf("%s[%s] = %s\n", no->filho[0]->nome, indice, valor);
+            indice = NULL;
+            if (no->filho[0]->filho[0] != NULL) indice = gerarExpr(no->filho[0]->filho[0]);
+            valor = gerarExpr(no->filho[1]);
+            if (indice == NULL) printf("%s = %s\n", nomeCodigo(no->filho[0]), valor);
+            else {
+                printf("%s[%s] = %s\n", nomeCodigo(no->filho[0]), indice, valor);
+                free(indice);
             }
-            return valor;
-
+            return valor; /* a atribuicao tambem tem valor: a = b = 3 */
         case NO_CHAMADA:
             return gerarChamada(no, 1);
-
-        default:                /* os outros nos nao sao expressoes */
-            return strdup("");
+        default:
+            return copiarTexto("");
     }
 }
 
-static void gerarComando(const No *no);   /* if e while usam antes da definicao */
-
 static void gerarIf(const No *no) {
-    char *condicao, *falso, *fim;
-
-    condicao = gerarExpr(no->filho[0]);
-    falso = novoRotulo();
+    char *condicao = gerarExpr(no->filho[0]);
+    char *falso = novoRotulo();
     printf("ifFalse %s goto %s\n", condicao, falso);
-    gerarComando(no->filho[1]);                 /* entao */
-
-    if (no->filho[2] == NULL) {                 /* sem else */
-        printf("%s:\n", falso);
-    } else {
-        fim = novoRotulo();
-        printf("goto %s\n", fim);               /* pula o else */
-        printf("%s:\n", falso);
-        gerarComando(no->filho[2]);             /* senao */
+    free(condicao);
+    gerarComando(no->filho[1]);
+    if (no->filho[2] == NULL) printf("%s:\n", falso);
+    else {
+        char *fim = novoRotulo();
+        printf("goto %s\n%s:\n", fim, falso);
+        gerarComando(no->filho[2]);
         printf("%s:\n", fim);
+        free(fim);
     }
+    free(falso);
 }
 
 static void gerarWhile(const No *no) {
-    char *condicao, *inicio, *fim;
-
-    inicio = novoRotulo();
-    fim = novoRotulo();
-    printf("%s:\n", inicio);                    /* antes da condicao */
+    char *inicio = novoRotulo(), *fim = novoRotulo(), *condicao;
+    printf("%s:\n", inicio);
     condicao = gerarExpr(no->filho[0]);
     printf("ifFalse %s goto %s\n", condicao, fim);
-    gerarComando(no->filho[1]);                 /* corpo */
-    printf("goto %s\n", inicio);                /* testa de novo */
-    printf("%s:\n", fim);
+    free(condicao);
+    gerarComando(no->filho[1]);
+    printf("goto %s\n%s:\n", inicio, fim);
+    free(inicio);
+    free(fim);
 }
 
-/* gera o codigo de um comando */
+static void gerarDeclaracao(const No *no, const char *classe) {
+    printf("%s %s", classe, nomeCodigo(no));
+    if (no->eh_vetor) {
+        if (no->tipo == NO_PARAM) printf("[]");
+        else printf("[%d]", no->num);
+    }
+    printf("\n");
+}
+
 static void gerarComando(const No *no) {
     const No *item;
-
-    if (no == NULL) return;                     /* comando vazio: ; */
-
+    char *valor;
+    if (no == NULL) return;
     switch (no->tipo) {
         case NO_BLOCO:
-            for (item = no->filho[1]; item != NULL; item = item->irmao) {
-                gerarComando(item);
-            }
+            for (item = no->filho[0]; item != NULL; item = item->irmao) gerarDeclaracao(item, "local");
+            for (item = no->filho[1]; item != NULL; item = item->irmao) gerarComando(item);
             break;
-
-        case NO_IF:
-            gerarIf(no);
-            break;
-
-        case NO_WHILE:
-            gerarWhile(no);
-            break;
-
+        case NO_IF: gerarIf(no); break;
+        case NO_WHILE: gerarWhile(no); break;
         case NO_RETURN:
-            if (no->filho[0] == NULL) {
-                printf("return\n");
-            } else {
-                printf("return %s\n", gerarExpr(no->filho[0]));
+            if (no->filho[0] == NULL) printf("return\n");
+            else {
+                valor = gerarExpr(no->filho[0]);
+                printf("return %s\n", valor);
+                free(valor);
             }
             break;
-
-        case NO_CHAMADA:        /* chamada sozinha: nao guarda o resultado */
-            gerarChamada(no, 0);
+        case NO_CHAMADA:
+            valor = gerarChamada(no, 0);
+            free(valor);
             break;
-
-        default:                /* atribuicao ou outra expressao */
-            gerarExpr(no);
+        default:
+            valor = gerarExpr(no);
+            free(valor);
             break;
     }
 }
 
 void gerarCodigo(const No *arvore) {
-    const No *decl;
-
+    const No *decl, *param;
+    total_temp = total_rotulo = 0;
+    printf("entry main\n");
     for (decl = arvore; decl != NULL; decl = decl->irmao) {
-        if (decl->tipo == NO_DECL_FUN) {
-            printf("func %s:\n", decl->nome);
-            gerarComando(decl->filho[1]);       /* corpo da funcao */
+        if (decl->tipo == NO_DECL_VAR) gerarDeclaracao(decl, "global");
+        else if (decl->tipo == NO_DECL_FUN) {
+            printf("func %s:\n", nomeCodigo(decl));
+            for (param = decl->filho[0]; param != NULL; param = param->irmao) gerarDeclaracao(param, "receive");
+            gerarComando(decl->filho[1]);
+            if (decl->tipo_dado == TIPO_VOID) printf("return\n");
             printf("endfunc\n");
         }
     }

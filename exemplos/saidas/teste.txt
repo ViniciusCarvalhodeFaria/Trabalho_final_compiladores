@@ -1,0 +1,112 @@
+===== TABELA DE SIMBOLOS =====
+NOME | TIPO | CATEGORIA | ESCOPO | PAI | LINHA | DETALHES
+input | int | funcao | global#0 | -1 | 0 | embutida | parametros: ()
+output | void | funcao | global#0 | -1 | 0 | embutida | parametros: (int)
+v | int | variavel | global#0 | -1 | 1 | vetor[10]
+soma | int | funcao | global#0 | -1 | 3 | parametros: (int, int)
+a | int | parametro | soma#1 | 0 | 3 | a@s1
+b | int | parametro | soma#1 | 0 | 3 | b@s1
+main | void | funcao | global#0 | -1 | 7 | parametros: ()
+i | int | variavel | main#2 | 0 | 8 | i@s2
+x | int | variavel | main#2 | 0 | 9 | x@s2
+
+===== ARVORE SINTATICA =====
+Variavel: int v[10]
+Funcao: int soma
+  Parametro: int a
+  Parametro: int b
+  Bloco
+    Return
+      Operador: +
+        Id: a
+        Operador: *
+          Id: b
+          Numero: 2
+Funcao: void main
+  Bloco
+    Variavel: int i
+    Variavel: int x
+    Atribuicao
+      Id: i
+      Numero: 0
+    While
+      Operador: <
+        Id: i
+        Numero: 10
+      Bloco
+        Atribuicao
+          Id: v
+            Id: i
+          Chamada: input
+        Atribuicao
+          Id: i
+          Operador: +
+            Id: i
+            Numero: 1
+    Atribuicao
+      Id: x
+      Chamada: soma
+        Id: v
+          Numero: 0
+        Operador: /
+          Operador: -
+            Id: v
+              Numero: 1
+            Numero: 1
+          Numero: 2
+    If
+      Operador: >=
+        Id: x
+        Numero: 10
+      Chamada: output
+        Id: x
+      Chamada: output
+        Numero: 0
+
+===== CODIGO INTERMEDIARIO =====
+entry main
+global v@s0[10]
+func soma:
+receive a@s1
+receive b@s1
+t1 = a@s1
+t2 = b@s1
+t3 = t2 * 2
+t4 = t1 + t3
+return t4
+endfunc
+func main:
+local i@s2
+local x@s2
+i@s2 = 0
+L1:
+t5 = i@s2
+t6 = t5 < 10
+ifFalse t6 goto L2
+t7 = i@s2
+t8 = input
+v@s0[t7] = t8
+t9 = i@s2
+t10 = t9 + 1
+i@s2 = t10
+goto L1
+L2:
+t11 = v@s0[0]
+t12 = v@s0[1]
+t13 = t12 - 1
+t14 = t13 / 2
+param t11
+param t14
+t15 = call soma, 2
+x@s2 = t15
+t16 = x@s2
+t17 = t16 >= 10
+ifFalse t17 goto L3
+t18 = x@s2
+output t18
+goto L4
+L3:
+output 0
+L4:
+return
+endfunc
