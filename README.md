@@ -198,6 +198,15 @@ Ao detectar um erro, imprime identificador, linha e uma explicacao do motivo.
 O resultado de `analisarSemantica()` e a quantidade de erros encontrados.
 O main so chama o gerador se essa quantidade for zero.
 
+Variaveis globais e locais declaradas sem nenhuma referencia geram erro semantico
+na linha da declaracao. O campo `usada` do simbolo registra leituras, atribuicoes,
+acessos a vetores e passagem de vetores como argumentos. Apenas declarar nao
+conta como uso; atribuir um valor ja conta. A verificacao acontece ao final da
+analise, quando todas as funcoes foram visitadas, e somente se nao houve outros
+erros, para evitar diagnosticos em cascata. Cada simbolo tem sua propria marca,
+inclusive quando outro escopo declara o mesmo nome. Essa regra nao exige uso
+de parametros ou funcoes, incluindo as embutidas input e output.
+
 ### 6. Codigo de tres enderecos: codigo.c
 
 `gerarCodigo()` percorre as funcoes. `gerarComando()` trata blocos, if, while
