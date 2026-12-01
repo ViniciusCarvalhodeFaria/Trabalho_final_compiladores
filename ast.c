@@ -55,6 +55,17 @@ const char *textoOp(int op) {
     }
 }
 
+void liberarArvore(No *no) {
+    while (no != NULL) {
+        No *seguinte = no->irmao;
+        int i;
+        for (i = 0; i < 3; i++) liberarArvore(no->filho[i]);
+        free(no->nome);
+        free(no);
+        no = seguinte;
+    }
+}
+
 static const char *textoTipo(TipoDado t) {
     if (t == TIPO_INT) {
         return "int";
