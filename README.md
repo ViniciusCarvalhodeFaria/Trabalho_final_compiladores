@@ -6,29 +6,28 @@ e imprime tabela de simbolos, AST e codigo intermediario de tres enderecos.
 
 ## Compilar e executar
 
-Requisitos: GCC com suporte a C11, Flex 2.6, Bison 3.8 e Python 3.9 ou superior.
+Requisitos: GCC com suporte a C11, Flex 2.6, Bison 3.8 e GNU Make.
 No Windows, WinFlexBison fornece os comandos `win_flex` e `win_bison`.
 Os executaveis precisam estar no PATH.
 
 Na pasta do projeto, no PowerShell:
 
 ```powershell
-python build.py
+mingw32-make
 .\compilador.exe caminho/do/seu/programa.cm
 ```
 
-Tambem existem os atalhos `mingw32-make` e `mingw32-make clean`.
-O Makefile chama o mesmo script.
-`python build.py --clean` remove apenas os arquivos gerados conhecidos pelo script.
-O script detecta os nomes das ferramentas do Windows ou Linux automaticamente.
-`CC` e `CFLAGS` podem ser configurados como variaveis de ambiente.
+O Makefile chama Bison, Flex e GCC diretamente. `mingw32-make clean` remove
+somente os arquivos gerados; a proxima compilacao recria esses arquivos.
+No Windows sao usados `win_bison` e `win_flex`; no Linux, `bison` e `flex`.
+As ferramentas e flags podem ser alteradas na chamada, por exemplo:
+`mingw32-make CC=gcc BISON=bison FLEX=flex`.
 
 No Linux:
 
 ```sh
-python3 build.py
+make
 ./compilador.exe caminho/do/seu/programa.cm
-# Ou: make PYTHON=python3
 ```
 
 O nome `compilador.exe` e mantido em ambos os sistemas. Essa ferramenta gera IR;
