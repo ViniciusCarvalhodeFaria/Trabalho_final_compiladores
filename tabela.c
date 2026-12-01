@@ -42,6 +42,10 @@ Simbolo *buscarSimbolo(const char *nome, const Escopo *escopo) {
     return NULL;
 }
 
+Simbolo *primeiroSimbolo(void) {
+    return simbolos;
+}
+
 Simbolo *inserirSimbolo(const char *nome, TipoDado tipo,
                        CategoriaSimbolo categoria, Escopo *escopo,
                        No *declaracao) {
@@ -49,6 +53,7 @@ Simbolo *inserirSimbolo(const char *nome, TipoDado tipo,
     size_t tamanho;
     if (buscarNoEscopo(nome, escopo) != NULL) return NULL;
     s = alocarMemoria(sizeof(Simbolo));
+    s->usada = 0;
     s->nome = copiarTexto(nome);
     s->tipo = tipo;
     s->categoria = categoria;

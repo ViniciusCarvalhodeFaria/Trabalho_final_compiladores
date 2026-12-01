@@ -80,6 +80,8 @@ static TipoExpressao analisarExpr(No *no, Escopo *escopo) {
                 return EXPR_ERRO;
             }
             if (s->tipo == TIPO_VOID) return EXPR_ERRO;
+            /* Leitura, escrita e passagem de vetor contam como referencia. */
+            s->usada = 1;
             return s->eh_vetor && no->filho[0] == NULL ? EXPR_VETOR : EXPR_INT;
         case NO_CHAMADA: return analisarChamada(no, escopo);
         case NO_OP:
@@ -246,6 +248,14 @@ int analisarSemantica(No *arvore) {
             erro("main", principal->linha, "assinatura exigida: void main(void)");
         }
         if (ultimo != principal->declaracao) erro("main", principal->linha, "main deve ser a ultima declaracao do programa");
+    }
+    /* Globais podem ser usadas em funcoes posteriores: verificar so ao final. */
+    if (erros == 0) {
+        for (s = primeiroSimbolo(); s != NULL; s = s->proximo) {
+            if (s->categoria == SIM_VARIAVEL && !s->usada) {
+                erro(s->nome, s->linha, "variavel declarada e nao utilizada");
+            }
+        }
     }
     return erros;
 }

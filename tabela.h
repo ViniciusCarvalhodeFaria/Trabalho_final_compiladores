@@ -24,6 +24,7 @@ typedef struct Simbolo {
     int eh_vetor;
     int tamanho;
     int linha;
+    int usada;         /* referencia encontrada fora da declaracao */
 
     Escopo *escopo;
     No *declaracao;
@@ -37,6 +38,7 @@ Escopo *criarEscopo(Escopo *pai);
 void nomearEscopo(Escopo *escopo, const char *nome);
 Simbolo *buscarNoEscopo(const char *nome, const Escopo *escopo);
 Simbolo *buscarSimbolo(const char *nome, const Escopo *escopo);
+Simbolo *primeiroSimbolo(void);
 Simbolo *inserirSimbolo(const char *nome, TipoDado tipo,
                        CategoriaSimbolo categoria, Escopo *escopo,
                        No *declaracao);
