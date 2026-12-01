@@ -1,4 +1,4 @@
-"""Gera Flex/Bison, compila C e opcionalmente roda os testes (Python padrao)."""
+"""Gera Flex/Bison e compila o compilador C- (Python padrao)."""
 import argparse
 import os
 from pathlib import Path
@@ -25,7 +25,6 @@ def executar(comando):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--test", action="store_true", help="compila e executa a suite")
     parser.add_argument("--clean", action="store_true", help="remove somente arquivos gerados")
     args = parser.parse_args()
     if args.clean:
@@ -41,11 +40,9 @@ def main():
         fontes = ["parser.tab.c", "scanner.c", "ast.c", "codigo.c", "tabela.c", "semantico.c", "util.c"]
         flags = shlex.split(os.environ.get("CFLAGS", "-std=c11 -Wall -Wextra -Werror"))
         executar([gcc, *flags, *fontes, "-o", "compilador.exe"])
-        if args.test:
-            executar([sys.executable, "tests/test_compilador.py"])
         return 0
     except (RuntimeError, OSError, subprocess.CalledProcessError) as exc:
-        print("Falha na compilacao/testes: " + str(exc), file=sys.stderr)
+        print("Falha na compilacao: " + str(exc), file=sys.stderr)
         return 1
 
 

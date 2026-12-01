@@ -14,18 +14,11 @@ Na pasta do projeto, no PowerShell:
 
 ```powershell
 python build.py
-.\compilador.exe teste.cm
-.\compilador.exe exemplos/fatorial.cm
+.\compilador.exe caminho/do/seu/programa.cm
 ```
 
-Para recompilar e executar todos os testes:
-
-```powershell
-python build.py --test
-```
-
-Tambem existem os atalhos `mingw32-make`, `mingw32-make teste` e
-`mingw32-make clean`. O Makefile chama o mesmo script.
+Tambem existem os atalhos `mingw32-make` e `mingw32-make clean`.
+O Makefile chama o mesmo script.
 `python build.py --clean` remove apenas os arquivos gerados conhecidos pelo script.
 O script detecta os nomes das ferramentas do Windows ou Linux automaticamente.
 `CC` e `CFLAGS` podem ser configurados como variaveis de ambiente.
@@ -33,9 +26,9 @@ O script detecta os nomes das ferramentas do Windows ou Linux automaticamente.
 No Linux:
 
 ```sh
-python3 build.py --test
-./compilador.exe teste.cm
-# Ou: make teste PYTHON=python3
+python3 build.py
+./compilador.exe caminho/do/seu/programa.cm
+# Ou: make PYTHON=python3
 ```
 
 O nome `compilador.exe` e mantido em ambos os sistemas. Essa ferramenta gera IR;
@@ -268,23 +261,11 @@ void main(void) {
 
 Se x nao tivesse sido declarado, o passo 5 emitiria erro e o passo 6 nao ocorreria.
 
-## Testes e exemplos
-
-`teste.cm` cobre chamadas, vetor global, while e if/else.
-`exemplos/fatorial.cm` demonstra recursao.
-`exemplos/escopos.cm` demonstra parametros vetores e ocultacao de nomes.
-As saidas completas desses exemplos estao em `exemplos/saidas/`.
-
-A suite em `tests/test_compilador.py` verifica programas validos, erros lexicos,
-recuperacao sintatica, linhas, escopos, argumentos, retornos e as regras de main.
-`tests/ir_vm.py` e um interpretador usado somente nos testes para executar o IR
-e comparar os resultados esperados, incluindo recursao e passagem de vetores.
-O compilador propriamente dito continua implementado em C/Flex/Bison.
+## Limites da analise
 
 Nao ha verificacao completa de acesso a vetores em tempo de execucao nem analise
 de variaveis nao inicializadas. Esses pontos nao fazem parte das verificacoes
-estaticas minimas implementadas. O interpretador de testes detecta esses casos
-nos programas que ele executa.
+estaticas minimas implementadas.
 
 ## Arquivos gerados e autoria
 
