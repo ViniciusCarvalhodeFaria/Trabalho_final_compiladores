@@ -1,3 +1,2 @@
 *.o
 __pycache__/
-tests/saidas/
