@@ -47,6 +47,35 @@ O scanner para no primeiro erro lexico. O parser tenta recuperar em `;` para
 encontrar outros erros. O semantico acumula erros independentes.
 Uma compilacao com erro nao produz codigo intermediario.
 
+## Estrutura do repositorio
+
+| Arquivo | Conteudo |
+|---|---|
+| `lexer.l` | Scanner (Flex) |
+| `parser.y` | Gramatica, construcao da AST e `main()` (Bison) |
+| `ast.h`, `ast.c` | Nos da AST, listas, impressao e liberacao |
+| `tabela.h`, `tabela.c` | Tabela de simbolos e escopos |
+| `semantico.h`, `semantico.c` | Analise semantica |
+| `codigo.h`, `codigo.c` | Gerador de codigo de tres enderecos |
+| `util.h`, `util.c` | Alocacao verificada e copia de textos |
+| `glc.txt` | Gramatica livre de contexto da linguagem |
+| `nomes_tokens.txt` | Nomes dos tokens |
+| `Makefile` | Geracao e compilacao |
+
+## Mensagens de erro
+
+Os diagnosticos vao para a saida de erros e o programa retorna 1:
+
+```text
+ERRO LEXICO: ``lexema'' - LINHA: X
+ERRO SINTATICO: token inesperado ``token'', esperado ``token'' - LINHA: X
+ERRO SEMANTICO: identificador ``id'' - LINHA: X
+  motivo: explicacao do erro
+```
+
+Quando o Bison nao informa um token esperado especifico, o campo `esperado`
+traz `token valido`. No fim da entrada, o token inesperado aparece como `EOF`.
+
 ## Linguagem implementada
 
 - Palavras-chave: `else`, `if`, `int`, `return`, `void`, `while`.
@@ -275,6 +304,40 @@ void main(void) {
 
 Se x nao tivesse sido declarado, o passo 5 emitiria erro e o passo 6 nao ocorreria.
 
+Saida real desse programa (a tabela usa a linha de cada declaracao):
+
+```text
+===== TABELA DE SIMBOLOS =====
+NOME | TIPO | CATEGORIA | ESCOPO | PAI | LINHA | DETALHES
+input | int | funcao | global#0 | -1 | 0 | embutida | parametros: ()
+output | void | funcao | global#0 | -1 | 0 | embutida | parametros: (int)
+main | void | funcao | global#0 | -1 | 1 | parametros: ()
+x | int | variavel | main#1 | 0 | 2 | x@s1
+
+===== ARVORE SINTATICA =====
+Funcao: void main
+  Bloco
+    Variavel: int x
+    Atribuicao
+      Id: x
+      Operador: +
+        Numero: 2
+        Numero: 3
+    Chamada: output
+      Id: x
+
+===== CODIGO INTERMEDIARIO =====
+entry main
+func main:
+local x@s1
+t1 = 2 + 3
+x@s1 = t1
+t2 = x@s1
+output t2
+return
+endfunc
+```
+
 ## Limites da analise
 
 Nao ha verificacao completa de acesso a vetores em tempo de execucao nem analise
@@ -290,5 +353,3 @@ versionados no repositorio original e foram atualizados nesta versao.
 
 `util.c` fornece alocacao verificada e copia de textos em C padrao.
 O main libera a tabela e a AST ao terminar uma compilacao analisada.
-O relatorio de participacao dos integrantes e a preparacao para a apresentacao
-devem ser preenchidos pelo grupo com as atividades que cada pessoa realizou.

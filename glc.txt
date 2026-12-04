@@ -1,6 +1,4 @@
 GLC da linguagem C-
-Conferir com o Apendice A do livro do Louden antes de usar.
-Terminais: entre aspas ou em MAIUSCULAS. "vazio" = epsilon.
 
 --- Programa e declaracoes ---
 programa           -> lista_declaracao
